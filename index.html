@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Web lmt</title>
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f6fa;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .center-box {
+            background: #fff;
+            padding: 48px 36px;
+            border-radius: 24px;
+            box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 600px;
+            min-height: 350px;
+            box-sizing: border-box;
+            transition: max-width 0.5s cubic-bezier(.4,2,.6,1), min-width 0.5s cubic-bezier(.4,2,.6,1);
+            max-width: 400px;
+            min-width: 250px;
+        }
+        #inputField {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 18px 22px;
+            border: 1.5px solid #dcdde1;
+            border-radius: 14px;
+            font-size: 1.35rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+        #inputField:focus {
+            border: 2px solid #4f8cff;
+        }
+        #btn {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 18px 22px;
+            background: #4f8cff;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.35rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #btn:hover {
+            background: #2563eb;
+        }
+        #answerBox {
+            transition: opacity 0.3s;
+        }
+        h, strong {
+            font-size: 1.5rem;
+        }
+        @media (max-width: 600px) {
+            .center-box {
+                padding: 18px 8px;
+                border-radius: 12px;
+                max-width: 98vw;
+                min-height: 200px;
+                gap: 16px;
+            }
+            #inputField, #btn {
+                font-size: 1.1rem;
+                padding: 12px 10px;
+                border-radius: 8px;
+            }
+            h, strong {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script>
+        // Đã cập nhật config thực tế từ Firebase Console
+        const firebaseConfig = {
+            apiKey: "AIzaSyDNetHRDin2FFsjlww_mPeP2UtQxgvneyw",
+            authDomain: "seeing-af606.firebaseapp.com",
+            databaseURL: "https://seeing-af606-default-rtdb.firebaseio.com",
+            projectId: "seeing-af606",
+            storageBucket: "seeing-af606.firebasestorage.app",
+            messagingSenderId: "582524758718",
+            appId: "1:582524758718:web:5baee538d29c552c728cef",
+            measurementId: "G-PCEMQY6F81"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('inputField');
+            const btn = document.getElementById('btn');
+            const statusBox = document.getElementById('statusBox');
+            const answerBox = document.getElementById('answerBox');
+            const centerBox = document.getElementById('centerBox');
+
+            // Gửi đề nghị khi bấm Submit
+            btn.addEventListener('click', () => {
+                const value = input.value.trim();
+                if (value) {
+                    db.ref('/userSuggestion').set(value);
+                    statusBox.textContent = "Đợi xử lý...";
+                    answerBox.textContent = "";
+                    answerBox.style.opacity = 0;
+                    centerBox.classList.remove('has-answer');
+                }
+            });
+
+            // Lắng nghe đáp án từ manager
+            db.ref('/acceptedAnswer').on('value', (snapshot) => {
+                const answer = snapshot.val();
+                if (answer) {
+                    statusBox.textContent = "";
+                    answerBox.textContent = "Đáp án: " + answer;
+                    answerBox.style.opacity = 1;
+                    centerBox.classList.add('has-answer');
+                } else {
+                    db.ref('/userSuggestion').once('value').then(snap => {
+                        if (!snap.val()) {
+                            answerBox.textContent = "Đáp án không được chấp nhận";
+                            answerBox.style.opacity = 1;
+                            centerBox.classList.remove('has-answer');
+                            statusBox.textContent = "";
+                        } else {
+                            answerBox.textContent = "Đáp án không được chấp nhận";
+                            answerBox.style.opacity = 1;
+                            centerBox.classList.remove('has-answer');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+    </head>
+    <body>
+        <div class="center-box" id="centerBox">
+            <h><strong>Enter your text here:</strong></h>
+            <input type="text" id="inputField" placeholder="Type something...">
+            <button id="btn">Submit</button>
+            <div id="statusBox" style="margin-top:18px; font-size:1.1rem; color:#2563eb; min-height:2em;"></div>
+            <div id="answerBox" style="margin-top:18px; font-size:1.25rem; color:#22c55e; min-height:2em; opacity:0;"></div>
+        </div>
+    </body>
+</html>
